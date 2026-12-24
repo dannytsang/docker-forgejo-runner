@@ -1,0 +1,5 @@
+# Local deployment settings and runner credentials
+.env
+runner-config.yml
+runner-config.yaml
+.runner

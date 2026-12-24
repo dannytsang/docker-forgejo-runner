@@ -1,0 +1,18 @@
+# Merge these settings into the existing runner-config.yml in RUNNER_DATA_DIR.
+# This is a fragment, not a complete registered runner configuration.
+runner:
+  capacity: 1
+  envs:
+    DOCKER_HOST: tcp://dind.docker.internal:2375
+  labels:
+    - "ubuntu-latest:docker://ghcr.io/catthehacker/ubuntu:act-26.04"
+    - "ubuntu-26.04:docker://ghcr.io/catthehacker/ubuntu:act-26.04"
+    - "mini-pc:docker://ghcr.io/catthehacker/ubuntu:act-26.04"
+    - "docker-build:docker://ghcr.io/catthehacker/ubuntu:act-26.04"
+
+container:
+  network: ""
+  privileged: false
+  options: "--add-host=dind.docker.internal:host-gateway"
+  valid_volumes: []
+  docker_host: "-"

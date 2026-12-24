@@ -1,26 +1,33 @@
 services:
   docker-in-docker:
-    image: docker:dind
-    container_name: 'docker_dind'
-    privileged: 'true'
-    command: ['dockerd', '-H', 'tcp://0.0.0.0:2375', '--tls=false']
-    restart: 'unless-stopped'
+    image: docker:${DIND_IMAGE_TAG:-dind}
+    container_name: docker_dind
+    privileged: true
+    command:
+      - dockerd
+      - -H
+      - tcp://0.0.0.0:2375
+      - --tls=false
+    restart: unless-stopped
 
   runner:
-    image: data.forgejo.org/forgejo/runner:13
-    links:
-      - docker-in-docker
+    image: data.forgejo.org/forgejo/runner:${RUNNER_IMAGE_TAG:-13}
+    container_name: runner
     depends_on:
       docker-in-docker:
         condition: service_started
-    container_name: runner
+
     environment:
       DOCKER_HOST: tcp://docker-in-docker:2375
+
     volumes:
-      - $HOME/contents/runner/data:/data
-      - /var/run/docker.sock:/var/run/docker.sock
-    labels:
-      - ubuntu-latest:docker://ghcr.io/catthehacker/ubuntu:act-24.04
-    user: 1001:1001
-    restart: 'unless-stopped'
-    command: 'forgejo-runner daemon --config runner-config.yml'
+      - type: bind
+        source: ${RUNNER_DATA_DIR:?Set RUNNER_DATA_DIR to the existing absolute runner data path}
+        target: /data
+        bind:
+          create_host_path: false
+
+    user: "${RUNNER_UID:-1001}:${RUNNER_GID:-1001}"
+    working_dir: /data
+    restart: unless-stopped
+    command: forgejo-runner daemon --config runner-config.yml

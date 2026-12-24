@@ -1,0 +1,15 @@
+# Merge these settings into the existing runner-config.yml in RUNNER_DATA_DIR.
+# This is a fragment, not a complete registered runner configuration.
+# Remove DOCKER_HOST from runner.envs if previously added for Docker builds.
+# Remove the DinD host-gateway option if previously added, but keep unrelated options.
+runner:
+  capacity: 1
+  labels:
+    - "ubuntu-latest:docker://ghcr.io/catthehacker/ubuntu:act-26.04"
+    - "ubuntu-26.04:docker://ghcr.io/catthehacker/ubuntu:act-26.04"
+    - "non-mini-pc:docker://ghcr.io/catthehacker/ubuntu:act-26.04"
+
+container:
+  privileged: false
+  valid_volumes: []
+  docker_host: "-"
